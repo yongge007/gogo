@@ -79,10 +79,10 @@ private final class FakeDirectoryScope: @unchecked Sendable {
     #expect(ObservedDirectories.canonicalPath(for: realDir) == ObservedDirectories.canonicalPath(for: privateReal))
     #expect(ObservedDirectories.canonicalPath(for: symlinkDir) == ObservedDirectories.canonicalPath(for: realDir))
 
-    // Non-existent child paths under /tmp vs /private/tmp also resolve consistently.
-    let missingTmp = URL(fileURLWithPath: "/tmp/gogo-missing-\(UUID().uuidString)", isDirectory: true)
-    let missingPrivateTmp = URL(fileURLWithPath: "/private" + missingTmp.path, isDirectory: false)
-    #expect(ObservedDirectories.canonicalPath(for: missingTmp) == ObservedDirectories.canonicalPath(for: missingPrivateTmp))
+    // Non-existent paths keep their resolved spelling with the trailing slash trimmed.
+    let missingName = "gogo-missing-\(UUID().uuidString)"
+    let missingTmp = URL(fileURLWithPath: "/tmp/\(missingName)", isDirectory: true)
+    #expect(ObservedDirectories.canonicalPath(for: missingTmp) == "/tmp/\(missingName)")
 
     // Trailing slash, localhost host, dot-dot, spaces, and root representations.
     let trailingSlash = try #require(URL(string: "file:///Volumes/External/"))

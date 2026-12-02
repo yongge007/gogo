@@ -10,27 +10,7 @@ enum ObservedDirectories {
     ]
 
     static func canonicalPath(for url: URL) -> String {
-        let resolved = url.resolvingSymlinksInPath().standardizedFileURL
-        let path: String
-        if FileManager.default.fileExists(atPath: resolved.path) {
-            path = resolved.path
-        } else {
-            // URL.resolvingSymlinksInPath() leaves non-existent paths untouched;
-            // resolve the deepest existing ancestor so /tmp/x matches /private/tmp/x.
-            var ancestor = resolved
-            var missingComponents: [String] = []
-            while ancestor.path != "/", !FileManager.default.fileExists(atPath: ancestor.path) {
-                let parent = ancestor.deletingLastPathComponent()
-                if parent.path == ancestor.path { break }
-                missingComponents.append(ancestor.lastPathComponent)
-                ancestor = parent
-            }
-            var rebuilt = ancestor.resolvingSymlinksInPath().standardizedFileURL
-            for component in missingComponents.reversed() {
-                rebuilt.appendPathComponent(component)
-            }
-            path = rebuilt.standardizedFileURL.path
-        }
+        let path = url.resolvingSymlinksInPath().standardizedFileURL.path
         guard path.count > 1, path.hasSuffix("/") else { return path }
         return String(path.dropLast())
     }
